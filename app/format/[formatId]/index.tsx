@@ -1,7 +1,9 @@
 import { useLocalSearchParams, useRouter } from 'expo-router';
 import { Linking, Pressable, ScrollView, StyleSheet, Text, View } from 'react-native';
+import { ScreenBackground } from '../../../src/components/ScreenBackground';
 import { getFormatById } from '../../../src/data/formats';
 import { useSelectedFormat } from '../../../src/hooks/SelectedFormatContext';
+import { colors, fonts } from '../../../src/theme/tokens';
 
 export default function FormatDetailScreen() {
   const { formatId } = useLocalSearchParams<{ formatId: string }>();
@@ -11,71 +13,73 @@ export default function FormatDetailScreen() {
 
   if (!format) {
     return (
-      <View style={styles.centered}>
+      <ScreenBackground style={styles.centered}>
         <Text>Format "{formatId}" non trovato.</Text>
-      </View>
+      </ScreenBackground>
     );
   }
 
   return (
-    <ScrollView style={styles.container} contentContainerStyle={styles.content}>
-      <Text style={styles.title}>{format.displayName}</Text>
-      <Text style={styles.description}>{format.description}</Text>
+    <ScreenBackground>
+      <ScrollView contentContainerStyle={styles.content}>
+        <Text style={styles.title}>{format.displayName}</Text>
+        <Text style={styles.description}>{format.description}</Text>
 
-      <View style={styles.infoBox}>
-        <InfoRow label="Banlist" value={format.banlistDate} />
-        <InfoRow label="Ultimo set legale" value={format.legalCutoffSet} />
-        <InfoRow label="Cutoff carte (data)" value={format.legalCutoffDate} />
-        <InfoRow label="Carte Forbidden" value={String(format.forbidden.length)} />
-        <InfoRow label="Carte Limited" value={String(format.limited.length)} />
-        <InfoRow label="Carte Semi-Limited" value={String(format.semiLimited.length)} />
-      </View>
-
-      <View style={styles.actions}>
-        <Pressable
-          style={styles.primaryButton}
-          onPress={() => router.push(`/format/${format.formatId}/pool`)}
-        >
-          <Text style={styles.primaryButtonText}>Sfoglia il card pool</Text>
-        </Pressable>
-        <Pressable
-          style={styles.secondaryButton}
-          onPress={() => {
-            setFormatId(format.formatId);
-            router.push('/check');
-          }}
-        >
-          <Text style={styles.secondaryButtonText}>Verifica un mazzo o una carta in questo format</Text>
-        </Pressable>
-      </View>
-
-      <Pressable onPress={() => Linking.openURL(format.sourceUrl)}>
-        <Text style={styles.sourceLink}>Fonte: {format.sourceUrl}</Text>
-      </Pressable>
-
-      {format.errata.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Errata funzionale rilevante ({format.errata.length})</Text>
-          {format.errata.map((entry) => (
-            <View key={entry.id} style={styles.errataItem}>
-              <Text style={styles.errataName}>{entry.name}</Text>
-              <Text style={styles.errataNote}>{entry.note}</Text>
-            </View>
-          ))}
+        <View style={styles.infoBox}>
+          <InfoRow label="Banlist" value={format.banlistDate} />
+          <InfoRow label="Ultimo set legale" value={format.legalCutoffSet} />
+          <InfoRow label="Cutoff carte (data)" value={format.legalCutoffDate} />
+          <InfoRow label="Carte Forbidden" value={String(format.forbidden.length)} />
+          <InfoRow label="Carte Limited" value={String(format.limited.length)} />
+          <InfoRow label="Carte Semi-Limited" value={String(format.semiLimited.length)} />
         </View>
-      )}
 
-      {format.verificationNotes.length > 0 && (
-        <View style={styles.section}>
-          <Text style={styles.sectionTitle}>Note sulla verifica dei dati</Text>
-          {format.verificationNotes.map((note, i) => (
-            <Text key={i} style={styles.verificationNote}>
-              • {note}
-            </Text>
-          ))}
+        <View style={styles.actions}>
+          <Pressable
+            style={styles.primaryButton}
+            onPress={() => router.push(`/format/${format.formatId}/pool`)}
+          >
+            <Text style={styles.primaryButtonText}>Sfoglia il card pool</Text>
+          </Pressable>
+          <Pressable
+            style={styles.secondaryButton}
+            onPress={() => {
+              setFormatId(format.formatId);
+              router.push('/check');
+            }}
+          >
+            <Text style={styles.secondaryButtonText}>Verifica un mazzo o una carta in questo format</Text>
+          </Pressable>
         </View>
-      )}
-    </ScrollView>
+
+        <Pressable onPress={() => Linking.openURL(format.sourceUrl)}>
+          <Text style={styles.sourceLink}>Fonte: {format.sourceUrl}</Text>
+        </Pressable>
+
+        {format.errata.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Errata funzionale rilevante ({format.errata.length})</Text>
+            {format.errata.map((entry) => (
+              <View key={entry.id} style={styles.errataItem}>
+                <Text style={styles.errataName}>{entry.name}</Text>
+                <Text style={styles.errataNote}>{entry.note}</Text>
+              </View>
+            ))}
+          </View>
+        )}
+
+        {format.verificationNotes.length > 0 && (
+          <View style={styles.section}>
+            <Text style={styles.sectionTitle}>Note sulla verifica dei dati</Text>
+            {format.verificationNotes.map((note, i) => (
+              <Text key={i} style={styles.verificationNote}>
+                • {note}
+              </Text>
+            ))}
+          </View>
+        )}
+      </ScrollView>
+    </ScreenBackground>
   );
 }
 
@@ -89,34 +93,31 @@ function InfoRow({ label, value }: { label: string; value: string }) {
 }
 
 const styles = StyleSheet.create({
-  container: {
-    flex: 1,
-    backgroundColor: '#f4f5f7',
-  },
   content: {
     padding: 20,
     gap: 16,
   },
   centered: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   title: {
+    fontFamily: fonts.display,
     fontSize: 24,
-    fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.navy900,
   },
   description: {
     fontSize: 14,
-    color: '#3a3f4a',
+    color: colors.ink,
     lineHeight: 20,
   },
   infoBox: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     gap: 8,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   infoRow: {
     flexDirection: 'row',
@@ -124,70 +125,74 @@ const styles = StyleSheet.create({
   },
   infoLabel: {
     fontSize: 13,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   infoValue: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1b1f27',
+    color: colors.ink,
   },
   actions: {
     gap: 10,
   },
   primaryButton: {
-    backgroundColor: '#3a6df0',
-    borderRadius: 10,
-    paddingVertical: 14,
-    alignItems: 'center',
-  },
-  primaryButtonText: {
-    color: '#fff',
-    fontWeight: '700',
-  },
-  secondaryButton: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.navy900,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#3a6df0',
+    borderColor: colors.gold500,
+  },
+  primaryButtonText: {
+    color: colors.gold400,
+    fontWeight: '700',
+  },
+  secondaryButton: {
+    backgroundColor: colors.surface,
+    borderRadius: 10,
+    paddingVertical: 14,
+    alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.navy900,
   },
   secondaryButtonText: {
-    color: '#3a6df0',
+    color: colors.navy900,
     fontWeight: '700',
   },
   sourceLink: {
     fontSize: 12,
-    color: '#3a6df0',
+    color: colors.navy700,
     textDecorationLine: 'underline',
   },
   section: {
     gap: 8,
   },
   sectionTitle: {
+    fontFamily: fonts.display,
     fontSize: 16,
-    fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.navy900,
   },
   errataItem: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 8,
     padding: 12,
     gap: 4,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   errataName: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.ink,
   },
   errataNote: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
     lineHeight: 17,
   },
   verificationNote: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
     lineHeight: 18,
   },
 });

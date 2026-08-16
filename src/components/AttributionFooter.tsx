@@ -1,4 +1,5 @@
 import { Linking, Pressable, StyleSheet, Text, View } from 'react-native';
+import { colors } from '../theme/tokens';
 
 const SOURCES: { label: string; url: string }[] = [
   { label: 'edisonformat.com', url: 'https://www.edisonformat.com/' },
@@ -31,12 +32,12 @@ const styles = StyleSheet.create({
   },
   disclaimer: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
     textAlign: 'center',
   },
   creditsLabel: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
     textAlign: 'center',
     marginTop: 4,
   },
@@ -48,8 +49,8 @@ const styles = StyleSheet.create({
   },
   link: {
     fontSize: 12,
-    color: '#3a6df0',
-    fontWeight: '600',
+    color: colors.navy700,
+    fontWeight: '700',
     textDecorationLine: 'underline',
   },
 });

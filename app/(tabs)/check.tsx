@@ -3,6 +3,8 @@ import { File } from 'expo-file-system';
 import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { CardThumbnail } from '../../src/components/CardThumbnail';
+import { ScreenBackground } from '../../src/components/ScreenBackground';
 import { StatusPill } from '../../src/components/StatusPill';
 import { FORMATS, getFormatById } from '../../src/data/formats';
 import setReleaseDates from '../../src/data/setReleaseDates.json';
@@ -11,6 +13,7 @@ import { useSelectedFormat } from '../../src/hooks/SelectedFormatContext';
 import { evaluateCard, evaluateDeck } from '../../src/logic/legality';
 import { getVerdictDisplayStatus } from '../../src/logic/presentation';
 import { parseYdk } from '../../src/logic/ydkParser';
+import { colors, fonts } from '../../src/theme/tokens';
 import type { RawCard } from '../../src/types/card';
 import type { FormatDefinition } from '../../src/types/format';
 import type { CardVerdict, DeckLegalityResult } from '../../src/types/legality';
@@ -25,6 +28,7 @@ export default function CheckScreen() {
   const [mode, setMode] = useState<Mode>('deck');
 
   const [deckResult, setDeckResult] = useState<DeckLegalityResult | null>(null);
+  const [deckCardsById, setDeckCardsById] = useState<Map<number, RawCard>>(new Map());
   const [deckFileName, setDeckFileName] = useState<string | null>(null);
   const [deckError, setDeckError] = useState<string | null>(null);
   const [importing, setImporting] = useState(false);
@@ -54,6 +58,7 @@ export default function CheckScreen() {
       const cardsById = await getCardsByIds(db, allIds);
       const result2 = evaluateDeck(deck, cardsById, format, setReleaseDates);
       setDeckResult(result2);
+      setDeckCardsById(cardsById);
       setDeckFileName(asset.name);
     } catch (err) {
       setDeckError(err instanceof Error ? err.message : String(err));
@@ -81,7 +86,7 @@ export default function CheckScreen() {
   }, [selectedCard, format, copies]);
 
   return (
-    <View style={styles.container}>
+    <ScreenBackground style={styles.container}>
       <FormatSelector selectedId={formatId} onSelect={setFormatId} />
 
       <View style={styles.modeRow}>
@@ -93,32 +98,36 @@ export default function CheckScreen() {
         <ScrollView contentContainerStyle={styles.scrollContent}>
           <Pressable style={styles.importButton} onPress={handleImportYdk} disabled={importing}>
             {importing ? (
-              <ActivityIndicator color="#fff" />
+              <ActivityIndicator color={colors.gold400} />
             ) : (
               <Text style={styles.importButtonText}>Seleziona file .ydk</Text>
             )}
           </Pressable>
           {deckFileName && <Text style={styles.fileName}>{deckFileName}</Text>}
           {deckError && <Text style={styles.errorText}>{deckError}</Text>}
-          {deckResult && <DeckResultView result={deckResult} format={format} />}
+          {deckResult && <DeckResultView result={deckResult} format={format} cardsById={deckCardsById} />}
         </ScrollView>
       ) : (
         <View style={styles.cardSearchContainer}>
           <TextInput
             style={styles.searchInput}
             placeholder="Nome della carta..."
+            placeholderTextColor={colors.inkMuted}
             value={cardQuery}
             onChangeText={handleCardSearch}
             autoCorrect={false}
             autoCapitalize="none"
           />
-          {searching && <ActivityIndicator style={{ marginTop: 8 }} />}
+          {searching && <ActivityIndicator style={{ marginTop: 8 }} color={colors.gold500} />}
           {!selectedCard && (
             <ScrollView style={styles.resultsList}>
               {cardResults.map((c) => (
                 <Pressable key={c.id} style={styles.resultRow} onPress={() => setSelectedCard(c)}>
-                  <Text style={styles.resultName}>{c.name}</Text>
-                  <Text style={styles.resultType}>{c.type}</Text>
+                  <CardThumbnail card={c} />
+                  <View style={styles.resultInfo}>
+                    <Text style={styles.resultName}>{c.name}</Text>
+                    <Text style={styles.resultType}>{c.type}</Text>
+                  </View>
                 </Pressable>
               ))}
             </ScrollView>
@@ -128,8 +137,13 @@ export default function CheckScreen() {
               <Pressable onPress={() => setSelectedCard(null)}>
                 <Text style={styles.backLink}>‹ Nuova ricerca</Text>
               </Pressable>
-              <Text style={styles.selectedCardName}>{selectedCard.name}</Text>
-              <Text style={styles.selectedCardType}>{selectedCard.type}</Text>
+              <View style={styles.selectedCardHeader}>
+                <CardThumbnail card={selectedCard} size={56} />
+                <View style={styles.selectedCardTextCol}>
+                  <Text style={styles.selectedCardName}>{selectedCard.name}</Text>
+                  <Text style={styles.selectedCardType}>{selectedCard.type}</Text>
+                </View>
+              </View>
 
               <View style={styles.copiesRow}>
                 <Text style={styles.copiesLabel}>Copie nel mazzo:</Text>
@@ -152,7 +166,7 @@ export default function CheckScreen() {
           )}
         </View>
       )}
-    </View>
+    </ScreenBackground>
   );
 }
 
@@ -186,10 +200,12 @@ function DeckSection({
   title,
   verdicts,
   format,
+  cardsById,
 }: {
   title: string;
   verdicts: CardVerdict[];
   format: FormatDefinition;
+  cardsById: Map<number, RawCard>;
 }) {
   if (verdicts.length === 0) return null;
   return (
@@ -199,6 +215,7 @@ function DeckSection({
       </Text>
       {verdicts.map((v) => (
         <View key={`${v.section}-${v.cardId}`} style={styles.verdictCardRow}>
+          <CardThumbnail card={cardsById.get(v.cardId) ?? {}} size={34} />
           <View style={styles.verdictCardInfo}>
             <Text style={styles.verdictCardName}>
               {v.name} {v.copies > 1 ? `×${v.copies}` : ''}
@@ -215,9 +232,11 @@ function DeckSection({
 function DeckResultView({
   result,
   format,
+  cardsById,
 }: {
   result: DeckLegalityResult;
   format: FormatDefinition;
+  cardsById: Map<number, RawCard>;
 }) {
   return (
     <View style={styles.deckResultContainer}>
@@ -228,17 +247,15 @@ function DeckResultView({
             : `Mazzo NON legale in ${format.displayName} — ${result.illegalCount} problema/i`}
         </Text>
       </View>
-      <DeckSection title="Main Deck" verdicts={result.main} format={format} />
-      <DeckSection title="Extra Deck" verdicts={result.extra} format={format} />
-      <DeckSection title="Side Deck" verdicts={result.side} format={format} />
+      <DeckSection title="Main Deck" verdicts={result.main} format={format} cardsById={cardsById} />
+      <DeckSection title="Extra Deck" verdicts={result.extra} format={format} cardsById={cardsById} />
+      <DeckSection title="Side Deck" verdicts={result.side} format={format} cardsById={cardsById} />
     </View>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#f4f5f7',
     padding: 12,
     gap: 10,
   },
@@ -250,21 +267,21 @@ const styles = StyleSheet.create({
     paddingHorizontal: 14,
     paddingVertical: 8,
     borderRadius: 999,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#dfe2e8',
+    borderColor: colors.borderGold,
   },
   formatChipActive: {
-    backgroundColor: '#1b1f27',
-    borderColor: '#1b1f27',
+    backgroundColor: colors.navy900,
+    borderColor: colors.navy900,
   },
   formatChipText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.navy900,
   },
   formatChipTextActive: {
-    color: '#fff',
+    color: colors.gold400,
   },
   modeRow: {
     flexDirection: 'row',
@@ -274,40 +291,42 @@ const styles = StyleSheet.create({
     flex: 1,
     paddingVertical: 10,
     borderRadius: 10,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     alignItems: 'center',
     borderWidth: 1,
-    borderColor: '#dfe2e8',
+    borderColor: colors.borderGold,
   },
   modeButtonActive: {
-    backgroundColor: '#3a6df0',
-    borderColor: '#3a6df0',
+    backgroundColor: colors.gold500,
+    borderColor: colors.gold500,
   },
   modeButtonText: {
     fontSize: 13,
     fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.navy900,
   },
   modeButtonTextActive: {
-    color: '#fff',
+    color: colors.navy900,
   },
   scrollContent: {
     gap: 12,
     paddingBottom: 40,
   },
   importButton: {
-    backgroundColor: '#3a6df0',
+    backgroundColor: colors.navy900,
     borderRadius: 10,
     paddingVertical: 14,
     alignItems: 'center',
+    borderWidth: 1,
+    borderColor: colors.gold500,
   },
   importButtonText: {
-    color: '#fff',
+    color: colors.gold400,
     fontWeight: '700',
   },
   fileName: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
     textAlign: 'center',
   },
   errorText: {
@@ -321,34 +340,39 @@ const styles = StyleSheet.create({
   summaryBanner: {
     borderRadius: 10,
     padding: 14,
+    borderWidth: 1,
   },
   summaryLegal: {
     backgroundColor: '#e6f4ea',
+    borderColor: '#2e7d32',
   },
   summaryIllegal: {
     backgroundColor: '#fce8e6',
+    borderColor: '#c62828',
   },
   summaryText: {
     fontWeight: '700',
     fontSize: 14,
-    color: '#1b1f27',
+    color: colors.ink,
   },
   deckSection: {
     gap: 6,
   },
   deckSectionTitle: {
+    fontFamily: fonts.display,
     fontSize: 14,
-    fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.navy900,
   },
   verdictCardRow: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 8,
     padding: 10,
     flexDirection: 'row',
     justifyContent: 'space-between',
     alignItems: 'center',
     gap: 8,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   verdictCardInfo: {
     flex: 1,
@@ -357,60 +381,83 @@ const styles = StyleSheet.create({
   verdictCardName: {
     fontSize: 13,
     fontWeight: '600',
-    color: '#1b1f27',
+    color: colors.ink,
   },
   verdictCardReason: {
     fontSize: 11,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   cardSearchContainer: {
     flex: 1,
     gap: 8,
   },
   searchInput: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
+    color: colors.ink,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   resultsList: {
     flex: 1,
   },
   resultRow: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 8,
-    padding: 12,
+    padding: 10,
     marginBottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
+  },
+  resultInfo: {
+    flex: 1,
+    gap: 2,
   },
   resultName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1b1f27',
+    color: colors.ink,
   },
   resultType: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   selectedCardBox: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
-    gap: 10,
+    gap: 12,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
+  },
+  selectedCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  selectedCardTextCol: {
+    flex: 1,
+    gap: 2,
   },
   backLink: {
-    color: '#3a6df0',
-    fontWeight: '600',
+    color: colors.navy700,
+    fontWeight: '700',
     fontSize: 13,
   },
   selectedCardName: {
-    fontSize: 18,
-    fontWeight: '700',
-    color: '#1b1f27',
+    fontFamily: fonts.display,
+    fontSize: 16,
+    color: colors.navy900,
   },
   selectedCardType: {
     fontSize: 13,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   copiesRow: {
     flexDirection: 'row',
@@ -419,7 +466,7 @@ const styles = StyleSheet.create({
   },
   copiesLabel: {
     fontSize: 13,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   copiesButton: {
     width: 32,
@@ -427,23 +474,23 @@ const styles = StyleSheet.create({
     borderRadius: 16,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f4f5f7',
+    backgroundColor: colors.gold100,
   },
   copiesButtonActive: {
-    backgroundColor: '#3a6df0',
+    backgroundColor: colors.gold500,
   },
   copiesButtonText: {
     fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.navy900,
   },
   copiesButtonTextActive: {
-    color: '#fff',
+    color: colors.navy900,
   },
   verdictRow: {
     gap: 8,
   },
   verdictReason: {
     fontSize: 13,
-    color: '#3a3f4a',
+    color: colors.ink,
   },
 });

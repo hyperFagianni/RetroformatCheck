@@ -1,12 +1,15 @@
 import { useSQLiteContext } from 'expo-sqlite';
 import { useMemo, useState } from 'react';
 import { ActivityIndicator, Pressable, ScrollView, StyleSheet, Text, TextInput, View } from 'react-native';
+import { CardThumbnail } from '../../src/components/CardThumbnail';
+import { ScreenBackground } from '../../src/components/ScreenBackground';
 import { StatusPill } from '../../src/components/StatusPill';
 import { FORMATS } from '../../src/data/formats';
 import setReleaseDates from '../../src/data/setReleaseDates.json';
 import { searchCardsByName } from '../../src/db/cards';
 import { evaluateCard } from '../../src/logic/legality';
 import { getVerdictDisplayStatus } from '../../src/logic/presentation';
+import { colors, fonts } from '../../src/theme/tokens';
 import type { RawCard } from '../../src/types/card';
 
 export default function CompareScreen() {
@@ -38,23 +41,27 @@ export default function CompareScreen() {
   }, [selectedCard]);
 
   return (
-    <View style={styles.container}>
+    <ScreenBackground style={styles.container}>
       <TextInput
         style={styles.searchInput}
         placeholder="Nome della carta..."
+        placeholderTextColor={colors.inkMuted}
         value={query}
         onChangeText={handleSearch}
         autoCorrect={false}
         autoCapitalize="none"
       />
-      {searching && <ActivityIndicator style={{ marginTop: 8 }} />}
+      {searching && <ActivityIndicator style={{ marginTop: 8 }} color={colors.gold500} />}
 
       {!selectedCard && (
         <ScrollView style={styles.resultsList}>
           {results.map((c) => (
             <Pressable key={c.id} style={styles.resultRow} onPress={() => setSelectedCard(c)}>
-              <Text style={styles.resultName}>{c.name}</Text>
-              <Text style={styles.resultType}>{c.type}</Text>
+              <CardThumbnail card={c} />
+              <View style={styles.resultInfo}>
+                <Text style={styles.resultName}>{c.name}</Text>
+                <Text style={styles.resultType}>{c.type}</Text>
+              </View>
             </Pressable>
           ))}
         </ScrollView>
@@ -65,8 +72,13 @@ export default function CompareScreen() {
           <Pressable onPress={() => setSelectedCard(null)}>
             <Text style={styles.backLink}>‹ Nuova ricerca</Text>
           </Pressable>
-          <Text style={styles.selectedCardName}>{selectedCard.name}</Text>
-          <Text style={styles.selectedCardType}>{selectedCard.type}</Text>
+          <View style={styles.selectedCardHeader}>
+            <CardThumbnail card={selectedCard} size={56} />
+            <View style={styles.selectedCardTextCol}>
+              <Text style={styles.selectedCardName}>{selectedCard.name}</Text>
+              <Text style={styles.selectedCardType}>{selectedCard.type}</Text>
+            </View>
+          </View>
 
           {verdicts.map(({ format, verdict }) => (
             <View key={format.formatId} style={styles.formatCard}>
@@ -77,74 +89,94 @@ export default function CompareScreen() {
           ))}
         </ScrollView>
       )}
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#f4f5f7',
     padding: 12,
     gap: 10,
   },
   searchInput: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
+    color: colors.ink,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   resultsList: {
     flex: 1,
   },
   resultRow: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 8,
-    padding: 12,
+    padding: 10,
     marginBottom: 6,
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 10,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
+  },
+  resultInfo: {
+    flex: 1,
+    gap: 2,
   },
   resultName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1b1f27',
+    color: colors.ink,
   },
   resultType: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   detailContainer: {
     gap: 12,
     paddingBottom: 40,
   },
   backLink: {
-    color: '#3a6df0',
-    fontWeight: '600',
+    color: colors.navy700,
+    fontWeight: '700',
     fontSize: 13,
   },
+  selectedCardHeader: {
+    flexDirection: 'row',
+    alignItems: 'center',
+    gap: 12,
+  },
+  selectedCardTextCol: {
+    flex: 1,
+    gap: 2,
+  },
   selectedCardName: {
-    fontSize: 20,
-    fontWeight: '700',
-    color: '#1b1f27',
+    fontFamily: fonts.display,
+    fontSize: 19,
+    color: colors.navy900,
   },
   selectedCardType: {
     fontSize: 13,
-    color: '#5b6472',
-    marginBottom: 4,
+    color: colors.inkMuted,
   },
   formatCard: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 12,
     padding: 16,
     gap: 8,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   formatName: {
+    fontFamily: fonts.display,
     fontSize: 16,
-    fontWeight: '700',
-    color: '#1b1f27',
+    color: colors.navy900,
   },
   formatReason: {
     fontSize: 13,
-    color: '#3a3f4a',
+    color: colors.ink,
   },
 });

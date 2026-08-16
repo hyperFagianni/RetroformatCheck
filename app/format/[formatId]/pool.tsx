@@ -4,7 +4,10 @@ import { ActivityIndicator, FlatList, Pressable, StyleSheet, Text, TextInput, Vi
 import { useSQLiteContext } from 'expo-sqlite';
 import { getFormatById } from '../../../src/data/formats';
 import { getCardPoolForFormat, type PoolCard } from '../../../src/db/cards';
+import { CardThumbnail } from '../../../src/components/CardThumbnail';
+import { ScreenBackground } from '../../../src/components/ScreenBackground';
 import { StatusPill } from '../../../src/components/StatusPill';
+import { colors, fonts } from '../../../src/theme/tokens';
 import type { CardLimitStatus } from '../../../src/types/format';
 
 const PAGE_SIZE = 40;
@@ -56,17 +59,18 @@ export default function CardPoolScreen() {
 
   if (!format) {
     return (
-      <View style={styles.centered}>
+      <ScreenBackground style={styles.centered}>
         <Text>Format "{formatId}" non trovato.</Text>
-      </View>
+      </ScreenBackground>
     );
   }
 
   return (
-    <View style={styles.container}>
+    <ScreenBackground style={styles.container}>
       <TextInput
         style={styles.searchInput}
         placeholder="Cerca una carta..."
+        placeholderTextColor={colors.inkMuted}
         value={search}
         onChangeText={setSearch}
         autoCorrect={false}
@@ -91,6 +95,7 @@ export default function CardPoolScreen() {
         keyExtractor={(item) => String(item.id)}
         renderItem={({ item }) => (
           <View style={styles.cardRow}>
+            <CardThumbnail card={item} />
             <View style={styles.cardInfo}>
               <Text style={styles.cardName}>{item.name}</Text>
               <Text style={styles.cardType}>{item.type}</Text>
@@ -102,31 +107,31 @@ export default function CardPoolScreen() {
           if (cards.length < total) setLimit((l) => l + PAGE_SIZE);
         }}
         onEndReachedThreshold={0.4}
-        ListFooterComponent={loading ? <ActivityIndicator style={styles.footerLoader} /> : null}
+        ListFooterComponent={loading ? <ActivityIndicator style={styles.footerLoader} color={colors.gold500} /> : null}
         ListEmptyComponent={!loading ? <Text style={styles.emptyText}>Nessuna carta trovata.</Text> : null}
       />
-    </View>
+    </ScreenBackground>
   );
 }
 
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
-    backgroundColor: '#f4f5f7',
     padding: 12,
     gap: 10,
   },
   centered: {
-    flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
   },
   searchInput: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 10,
     paddingHorizontal: 14,
     paddingVertical: 10,
     fontSize: 15,
+    color: colors.ink,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   filterRow: {
     flexDirection: 'row',
@@ -137,35 +142,36 @@ const styles = StyleSheet.create({
     paddingHorizontal: 12,
     paddingVertical: 6,
     borderRadius: 999,
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderWidth: 1,
-    borderColor: '#dfe2e8',
+    borderColor: colors.borderGold,
   },
   filterChipActive: {
-    backgroundColor: '#3a6df0',
-    borderColor: '#3a6df0',
+    backgroundColor: colors.navy900,
+    borderColor: colors.navy900,
   },
   filterChipText: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
     fontWeight: '600',
   },
   filterChipTextActive: {
-    color: '#fff',
+    color: colors.gold400,
   },
   resultCount: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   cardRow: {
-    backgroundColor: '#fff',
+    backgroundColor: colors.surface,
     borderRadius: 10,
-    padding: 12,
+    padding: 10,
     marginBottom: 8,
     flexDirection: 'row',
-    justifyContent: 'space-between',
     alignItems: 'center',
-    gap: 8,
+    gap: 10,
+    borderWidth: 1,
+    borderColor: colors.borderGold,
   },
   cardInfo: {
     flex: 1,
@@ -174,11 +180,11 @@ const styles = StyleSheet.create({
   cardName: {
     fontSize: 14,
     fontWeight: '600',
-    color: '#1b1f27',
+    color: colors.ink,
   },
   cardType: {
     fontSize: 12,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
   footerLoader: {
     marginVertical: 16,
@@ -186,6 +192,6 @@ const styles = StyleSheet.create({
   emptyText: {
     textAlign: 'center',
     marginTop: 32,
-    color: '#5b6472',
+    color: colors.inkMuted,
   },
 });

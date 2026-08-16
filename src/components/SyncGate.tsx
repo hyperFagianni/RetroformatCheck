@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { Pressable, StyleSheet, Text, View } from 'react-native';
 import { useCardDatabaseSyncContext } from '../hooks/CardDatabaseSyncContext';
+import { colors } from '../theme/tokens';
 import { LoadingScreen } from './LoadingScreen';
 
 interface SyncGateProps {
@@ -56,34 +57,34 @@ const styles = StyleSheet.create({
     flex: 1,
     alignItems: 'center',
     justifyContent: 'center',
-    backgroundColor: '#f4f5f7',
+    backgroundColor: colors.navy900,
     padding: 24,
     gap: 12,
   },
   errorTitle: {
     fontSize: 18,
     fontWeight: '700',
-    color: '#b3261e',
+    color: '#ff8a80',
   },
   errorMessage: {
     fontSize: 14,
-    color: '#1b1f27',
+    color: colors.gold100,
     textAlign: 'center',
   },
   errorHint: {
     fontSize: 13,
-    color: '#5b6472',
+    color: '#b7c0d6',
     textAlign: 'center',
   },
   retryButton: {
     marginTop: 12,
-    backgroundColor: '#3a6df0',
+    backgroundColor: colors.gold500,
     paddingHorizontal: 24,
     paddingVertical: 12,
     borderRadius: 8,
   },
   retryButtonText: {
-    color: '#fff',
-    fontWeight: '600',
+    color: colors.navy900,
+    fontWeight: '700',
   },
 });
