@@ -1,0 +1,360 @@
+{
+  "formatId": "edison",
+  "displayName": "Edison Format",
+  "banlistDate": "2010-03-01",
+  "legalCutoffSet": "Duelist Pack: Kaiba",
+  "legalCutoffDate": "2010-04-16",
+  "forbidden": [
+    "3078576",
+    "8131171",
+    "21593977",
+    "31560081",
+    "33184167",
+    "34124316",
+    "34206604",
+    "34853266",
+    "40737112",
+    "44910027",
+    "56570271",
+    "69015963",
+    "72989439",
+    "78010363",
+    "78706415",
+    "82301904",
+    "63519819",
+    "32646477",
+    "4031928",
+    "12580477",
+    "17375316",
+    "18144507",
+    "23557835",
+    "41482598",
+    "42829885",
+    "44763025",
+    "45986603",
+    "46411259",
+    "53129443",
+    "55144522",
+    "57953380",
+    "69243953",
+    "70828912",
+    "74191942",
+    "79571449",
+    "83764719",
+    "85602018",
+    "17484499",
+    "28566710",
+    "35316708",
+    "57728570",
+    "61740673",
+    "83555666"
+  ],
+  "limited": [
+    "423585",
+    "2009101",
+    "4906301",
+    "23205979",
+    "28297833",
+    "31305911",
+    "33396948",
+    "33420078",
+    "33508719",
+    "41470137",
+    "44330098",
+    "65192027",
+    "80344569",
+    "84290642",
+    "85087012",
+    "92826944",
+    "96782886",
+    "98777036",
+    "16226786",
+    "40044918",
+    "95503687",
+    "26202165",
+    "14878871",
+    "9596126",
+    "73580471",
+    "50321796",
+    "7391448",
+    "1475311",
+    "2295440",
+    "3136426",
+    "3659803",
+    "5318639",
+    "19613556",
+    "22046459",
+    "23171610",
+    "32807846",
+    "37520316",
+    "42703248",
+    "43040603",
+    "45809008",
+    "46052429",
+    "48976825",
+    "58577036",
+    "60682203",
+    "67723438",
+    "72302403",
+    "72892473",
+    "73915051",
+    "81439173",
+    "94886282",
+    "87910978",
+    "77565204",
+    "17078030",
+    "27174286",
+    "29843091",
+    "32723153",
+    "36468556",
+    "41420027",
+    "44095762",
+    "46652477",
+    "53582587",
+    "62279055",
+    "64697231",
+    "85742772",
+    "97077563",
+    "15800838",
+    "7902349",
+    "44519536",
+    "70903634",
+    "8124921"
+  ],
+  "semiLimited": [
+    "70095154",
+    "15341821",
+    "9411399",
+    "63665875",
+    "37742478",
+    "57774843",
+    "48686504",
+    "12538374",
+    "72426662",
+    "91351370",
+    "91623717",
+    "75500286",
+    "98494543",
+    "56747793",
+    "29401950",
+    "51452091",
+    "93016201",
+    "82732705",
+    "80604092"
+  ],
+  "exclusions": [
+    "39980304",
+    "501000006",
+    "46480475",
+    "501000007",
+    "34351849",
+    "52496105",
+    "35984222",
+    "501000002",
+    "49808196",
+    "501000001",
+    "11508758",
+    "3891471",
+    "501000003",
+    "79205581",
+    "27416701",
+    "88289295",
+    "501000004",
+    "21208154",
+    "57793869",
+    "70284332",
+    "68811206",
+    "501000000",
+    "52352005"
+  ],
+  "extraLegalIds": [
+    "82340057",
+    "66661678"
+  ],
+  "errata": [
+    {
+      "id": "29071332",
+      "name": "Armory Arm",
+      "note": "The \"Colossal Fighter\" + \"Armory Arm\" OTK works. Trigger effect inflicts damage even if the destroyed monster leaves the Graveyard."
+    },
+    {
+      "id": "71645242",
+      "name": "Black Garden",
+      "note": "Trigger effect activates even if the Normal/Special Summoned monster is Special Summoned face-down."
+    },
+    {
+      "id": "87910978",
+      "name": "Brain Control",
+      "note": "Restrictions found on modern prints do not apply. If the target is flipped face-down before this card resolves, control is not changed; if flipped face-down later, control still returns to its owner in the End Phase."
+    },
+    {
+      "id": "50321796",
+      "name": "Brionac, Dragon of the Ice Barrier",
+      "note": "You discard card(s) to the Graveyard as a cost; the ignition effect can target either side of the field and has no once-per-turn restriction."
+    },
+    {
+      "id": "95727991",
+      "name": "Catapult Turtle",
+      "note": "Ignition effect has no once-per-turn restriction."
+    },
+    {
+      "id": "3370104",
+      "name": "Cyber Phoenix",
+      "note": "Must be face-up before being selected as an attack target for its trigger to apply; the trigger cannot activate if it was face-down when attacked/destroyed."
+    },
+    {
+      "id": "48092532",
+      "name": "D.D. Survivor",
+      "note": "Must be face-up before being selected as an attack target for its trigger to apply; cannot activate if face-down when attacked/destroyed."
+    },
+    {
+      "id": "88643579",
+      "name": "Dark End Dragon",
+      "note": "Prior to Problem-Solving Card Text, the \"and\" in its ignition effect functions as \"and if you do\"; still loses 500 ATK/DEF even if the target leaves the field first."
+    },
+    {
+      "id": "80168720",
+      "name": "Darkness Approaches",
+      "note": "Can change a monster to face-down Attack Position, which cannot declare an attack but can later be Flip Summoned face-up."
+    },
+    {
+      "id": "76263644",
+      "name": "Destiny End Dragoon",
+      "note": "Its Standby Phase trigger can be activated more than once per turn."
+    },
+    {
+      "id": "89312388",
+      "name": "Elemental HERO Prisma",
+      "note": "Revealing a Fusion Monster and sending a listed Fusion Material to the GY is not a cost; nothing is sent if Prisma isn't face-up."
+    },
+    {
+      "id": "34471458",
+      "name": "Fortune Lady Light",
+      "note": "Its \"Special Summon a Fortune Lady\" trigger can activate when it leaves the field face-down (reveal it to your opponent)."
+    },
+    {
+      "id": "77565204",
+      "name": "Future Fusion",
+      "note": "Sending Fusion Material is part of resolving the effect, not a cost; if you can't Special Summon later, you can't activate this card at all."
+    },
+    {
+      "id": "7391448",
+      "name": "Goyo Guardian",
+      "note": "Non-EARTH Tuner monsters can be used as Synchro Material."
+    },
+    {
+      "id": "44364207",
+      "name": "Jade Knight",
+      "note": "Must be face-up before being selected as an attack target for its trigger to apply; cannot activate if face-down when attacked/destroyed."
+    },
+    {
+      "id": "47297616",
+      "name": "Light and Darkness Dragon",
+      "note": "Its destruction trigger resolves sequentially: destroy all your cards first, then Special Summon the chosen Graveyard monster."
+    },
+    {
+      "id": "25132288",
+      "name": "Light End Dragon",
+      "note": "Prior to Problem-Solving Card Text, \"and\" in its trigger functions as \"and if you do\"; it still loses 500 ATK/DEF even if the opposing monster leaves the field first."
+    },
+    {
+      "id": "95503687",
+      "name": "Lumina, Lightsworn Summoner",
+      "note": "Applies to all Lightsworn monsters including Judgment Dragon: the mandatory End Phase mill trigger, if negated (e.g. by Light and Darkness Dragon), keeps re-attempting until it resolves, even against Skill Drain."
+    },
+    {
+      "id": "42940404",
+      "name": "Machina Gearframe",
+      "note": "The \"only 1 Union Monster can be equipped at a time\" condition applies to all Union Monsters in Edison Format."
+    },
+    {
+      "id": "45247637",
+      "name": "Mark of the Rose",
+      "note": "Has two separate End Phase / Standby Phase trigger effects, each starting its own Chain; a same-turn \"Cold Wave\" from your opponent can stop the Standby Phase trigger from activating."
+    },
+    {
+      "id": "80921533",
+      "name": "Mausoleum of the Emperor",
+      "note": "Paying Life Points is a cost; the Normal Summon happens when the ignition effect resolves (not \"immediately after\"), so Solemn Judgment cannot negate the Normal Summon itself, but Torrential Tribute can respond after it resolves."
+    },
+    {
+      "id": "69279219",
+      "name": "My Body as a Shield",
+      "note": "Can be chained to a card/effect (e.g. a face-up Royal Oppression); cannot be activated during the Damage Step."
+    },
+    {
+      "id": "47355498",
+      "name": "Necrovalley",
+      "note": "Only negates Spell/Trap/Effect Monster effects that target a card in either Graveyard; non-targeting effects (Rekindling, Treeborn Frog, Red-Eyes Darkness Metal Dragon) are unaffected."
+    },
+    {
+      "id": "20932152",
+      "name": "Quickdraw Synchron",
+      "note": "Its ignition effect performs a Special Summon; sending the card to the Graveyard when it resolves is not a cost."
+    },
+    {
+      "id": "88264978",
+      "name": "Red-Eyes Darkness Metal Dragon",
+      "note": "Neither its Summon-triggered nor ignition Special Summon has a once-per-name restriction; the ignition effect does not target."
+    },
+    {
+      "id": "14878871",
+      "name": "Rescue Cat",
+      "note": "Its ignition effect does not negate the Summoned monsters' effects and has no once-per-name restriction."
+    },
+    {
+      "id": "21502796",
+      "name": "Ryko, Lightsworn Hunter",
+      "note": "Its Flip effect optionally targets 1 card to destroy; destruction (if any) and the 3-card mill resolve sequentially, and milling still happens even with no legal target."
+    },
+    {
+      "id": "26202165",
+      "name": "Sangan",
+      "note": "You can activate the effect of the monster you search with it."
+    },
+    {
+      "id": "68005187",
+      "name": "Soul Exchange",
+      "note": "Tributing the opponent's monster is optional and not required at the earliest opportunity."
+    },
+    {
+      "id": "41006930",
+      "name": "Strike Ninja",
+      "note": "Multiple copies can each use their remove-from-play effect in the same turn."
+    },
+    {
+      "id": "40473581",
+      "name": "Susa Soldier",
+      "note": "Applies to all Spirit Monsters in Edison Format: the mandatory return-to-hand trigger, if negated (e.g. by Light and Darkness Dragon), keeps re-attempting until it resolves, even against Skill Drain."
+    },
+    {
+      "id": "9126351",
+      "name": "Swap Frog",
+      "note": "Its extra Normal Summon ignition effect can be used once per copy of Swap Frog, but you only ever gain 1 additional Normal Summon per turn regardless of how many times it resolves."
+    },
+    {
+      "id": "12538374",
+      "name": "Treeborn Frog",
+      "note": "Its Special Summon trigger has no once-per-turn restriction, but cannot activate if a monster is being treated as a Spell/Trap in your Spell & Trap Zone."
+    },
+    {
+      "id": "80604092",
+      "name": "Ultimate Offering",
+      "note": "The extra Normal Summon/Set happens when the quick effect resolves (not \"immediately after\"); Solemn Judgment cannot negate the extra Summon, and Torrential Tribute can only respond if it was Chain Link 1."
+    },
+    {
+      "id": "94634433",
+      "name": "Urgent Tuning",
+      "note": "The Synchro Summon happens when this card's effect resolves; Solemn Judgment can negate the activation of Urgent Tuning itself, but cannot negate the resulting Synchro Summon."
+    }
+  ],
+  "sourceUrl": "https://www.edisonformat.com/",
+  "description": "Formato retro basato sulla Forbidden & Limited List TCG di marzo 2010, con card pool limitato alle carte uscite fino a Duelist Pack: Kaiba (20 aprile 2010). Uno dei format amatoriali piu popolari dell'era 5D's, centrato su mazzi come Blackwing, Quickdraw Dandywarrior e X-Saber/Frog.",
+  "verificationNotes": [
+    "Forbidden/Limited/Semi-Limited lists were cross-validated between two independent community sources (yugiohedison.com/banlist and an archived copy of the official March 1, 2010 TCG Advanced Format list at ygo.anihelp.co.uk/2010-03-01), programmatically diffed to remove transcription risk. edisonformat.com's own banlist page embeds its list as images rather than text and could not be scraped directly; a human should still eyeball https://www.edisonformat.com/banlist.html once against this data.",
+    "The official March 2010 list also forbids 'Temple of the Kings' and 'Sixth Sense', and semi-limits 'Dewloren, Tiger King of the Ice Barrier' — all three are omitted here because none of them were printed yet as of Edison's card-pool cutoff (Duelist Pack: Kaiba), so they cannot appear in any legal Edison deck regardless.",
+    "'Left/Right Arm/Leg of the Forbidden One' were added to Limited even though yugiohedison.com's page omits all four (likely a display oversight there) — the official list and general Yu-Gi-Oh history are unambiguous that all 4 Exodia pieces are Limited alongside 'Exodia the Forbidden One' itself.",
+    "The card-pool date cutoff uses each card's earliest known set release date (from YGOPRODeck's cardsets.php, excluding Duel Terminal releases which none of these format communities count as a legal set) compared against Duelist Pack: Kaiba's release date. This was cross-checked card-by-card against YGOPRODeck's own curated `cardinfo.php?format=edison` filter (3662 cards): the 23 names in `exclusionNames` are date-eligible by our method but excluded from YGOPRODeck's own Edison filter (mostly cards whose earliest print was a tournament/exhibition prize card rather than a retail set), and the 2 names in `extraLegalNames` are the reverse case. This gives our computed pool exact parity with YGOPRODeck's reference list; a human should still spot check a handful of these 25 cards manually.",
+    "Functional errata was scraped in full from edisonformat.com/rulings/relevant-errata (real text content, high confidence). Notes are condensed from the source's bullet points."
+  ]
+}
