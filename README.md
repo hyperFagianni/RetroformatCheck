@@ -81,15 +81,98 @@ I profili sono già definiti in `eas.json` (`development`, `preview`, `productio
 
 **Opzione B — build locale a costo zero**
 
+Setup dell'ambiente (una tantum per macchina, non serve Android Studio — bastano gli SDK command-line tools):
+
 ```bash
-npx expo prebuild --platform android
-cd android
-./gradlew assembleRelease     # .apk in android/app/build/outputs/apk/release
-# oppure
-./gradlew bundleRelease       # .aab in android/app/build/outputs/bundle/release
+# 1. JDK 17
+winget install --id EclipseAdoptium.Temurin.17.JDK -e
+
+# 2. Android SDK command-line tools (~155 MB): scarica lo zip da
+#    https://developer.android.com/studio#command-tools ed estrailo in
+#    %LOCALAPPDATA%\Android\Sdk\cmdline-tools\latest\  (la cartella "cmdline-tools"
+#    dentro lo zip va rinominata/spostata in "latest")
+
+# 3. Variabili d'ambiente permanenti (Pannello di controllo > Variabili d'ambiente, o setx):
+#    ANDROID_HOME = %LOCALAPPDATA%\Android\Sdk
+#    JAVA_HOME    = C:\Program Files\Eclipse Adoptium\jdk-17.x.x.x-hotspot
+#    PATH += %ANDROID_HOME%\platform-tools;%ANDROID_HOME%\cmdline-tools\latest\bin;%JAVA_HOME%\bin
+#    (riavvia il terminale dopo averle impostate)
+
+# 4. Licenze + pacchetti SDK richiesti da Expo SDK 54 (compileSdk/targetSdk 36)
+sdkmanager --licenses
+sdkmanager "platform-tools" "platforms;android-36" "build-tools;36.0.0"
 ```
 
-Richiede Android Studio / Android SDK installati localmente. Per pubblicare su Google Play, l'AAB va caricato su Play Console; per account personali è comunque richiesta una fase di closed/internal testing prima della produzione (gestita dalla piattaforma stessa).
+Genera il progetto nativo Android (rigenerabile in ogni momento, per questo è escluso da git):
+
+```bash
+npx expo prebuild --platform android
+```
+
+**Chiave di firma per Google Play (una tantum, da conservare per sempre):** Play Console rifiuta build firmate con la debug keystore di default. Genera la tua chiave di upload **fuori** da `android/` (che viene rigenerata da `prebuild` e non è versionata):
+
+```bash
+keytool -genkeypair -v -keystore keystore/retroformatcheck-upload.keystore \
+  -alias retroformatcheck-upload -keyalg RSA -keysize 2048 -validity 10000
+```
+
+Salva le password generate in `keystore/keystore.properties` (gitignorato, mai committare):
+
+```properties
+storeFile=retroformatcheck-upload.keystore
+storePassword=...
+keyAlias=retroformatcheck-upload
+keyPassword=...
+```
+
+`android/app/build.gradle` è già configurato per leggere queste credenziali (con fallback sulla debug keystore se il file manca) tramite un blocco `signingConfigs.release` aggiunto a mano dopo il `prebuild`. Un normale `expo prebuild` non lo tocca, ma **`expo prebuild --clean` o la cancellazione manuale di `android/` lo cancellano**: se succede, riapplica queste due modifiche a `android/app/build.gradle` prima di buildare:
+
+```groovy
+// subito prima di "android {"
+def keystorePropertiesFile = rootProject.file("../keystore/keystore.properties")
+def keystoreProperties = new Properties()
+if (keystorePropertiesFile.exists()) {
+    keystoreProperties.load(new FileInputStream(keystorePropertiesFile))
+}
+```
+
+```groovy
+// dentro signingConfigs {}, accanto a debug {}
+release {
+    if (keystorePropertiesFile.exists()) {
+        storeFile file("${rootProject.projectDir}/../keystore/${keystoreProperties['storeFile']}")
+        storePassword keystoreProperties['storePassword']
+        keyAlias keystoreProperties['keyAlias']
+        keyPassword keystoreProperties['keyPassword']
+    } else {
+        storeFile file('debug.keystore')
+        storePassword 'android'
+        keyAlias 'androiddebugkey'
+        keyPassword 'android'
+    }
+}
+```
+
+E in `buildTypes { release { ... } }`, cambia `signingConfig signingConfigs.debug` in `signingConfig signingConfigs.release`.
+
+⚠️ **`keystore/retroformatcheck-upload.keystore` e la password non sono recuperabili se persi** (non sono nel repo, di proposito). Perderli significa non poter più pubblicare aggiornamenti sotto lo stesso `applicationId` — falli il backup subito (password manager / cloud privato), fuori da questa cartella di progetto.
+
+Build:
+
+```bash
+cd android
+./gradlew bundleRelease       # .aab firmato, in android/app/build/outputs/bundle/release — è quello che carichi su Play Console
+./gradlew assembleRelease     # .apk firmato, in android/app/build/outputs/apk/release — per side-load rapido sul telefono, senza passare da Play
+```
+
+**Caricamento su Play Console:**
+
+1. [play.google.com/console](https://play.google.com/console) → crea l'app (nome, lingua predefinita, gratuita, dichiarazioni su contenuti/privacy — richieste anche per il solo internal testing).
+2. Vai su **Test > Test interno (Internal testing)** → **Crea nuova release** → carica `app-release.aab`.
+3. Aggiungi te stesso come tester: nella scheda **Tester**, crea una lista email e inserisci il tuo indirizzo Google, poi copia il link di partecipazione al test che Play genera.
+4. Apri quel link dal telefono con lo stesso account Google, accetta di diventare tester: l'app diventa installabile da Play Store (a volte serve fino a un'ora prima che compaia).
+
+L'internal testing non richiede review di Google ed è illimitato, a differenza delle build EAS gratuite: è la via corretta per test ripetuti senza costi.
 
 ## Dati dei format: cosa è verificato e cosa va ricontrollato
 
